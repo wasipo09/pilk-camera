@@ -1,0 +1,4 @@
+Pilk Camera includes a modified Java port, not a binary distribution of the upstream libraries:
+libfuji, copyright (c) 2026 Daniel Cook, MIT. https://github.com/petabyt/libfuji commit 59034fb7aa26a7a62f9c20e2f5f9442454753c1f (lib/fuji.c, lib/fujiptp.h, lib/data.c): adapted wireless handshake, access events, gallery-mode transition, thumbnail and full object routines.
+libpict (camlib), copyright 2022 Daniel C, Apache License 2.0. https://github.com/petabyt/camlib commit 753a1c6f5b49fb7c006215b26c8c915da965c782 (src/packet.c, data.c, operations.c): adapted little-endian PTP containers and ObjectInfo parsing.
+Modified for Android network-bound sockets, bounded reads, JPEG-only import and crash-safe storage. No upstream tether/delete, firmware, capture-photo, USB or BLE paths are included. Both original licenses accompany this notice.

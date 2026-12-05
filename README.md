@@ -1,6 +1,6 @@
 # Pilk Camera
 
-A JPEG-only Android importer in development for the Fujifilm X-H1. No camera transfer or device compatibility is claimed yet.
+JPEG-only Wi-Fi importer for Android 10+, targeting the Fujifilm X-H1. [Android source, build steps, and camera setup](android/README.md). The debug build passes scripted transport and duplicate-copy tests; physical camera and phone compatibility are not yet verified.
 
 ![Pilk Camera contact sheet design](design/preview.png)
 
