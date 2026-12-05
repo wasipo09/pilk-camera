@@ -1,6 +1,6 @@
 # Pilk Camera — X-H1 JPEG importer
 
-Android 10+ local debug build. Starts on an empty, offline contact sheet; all gallery data comes from the camera. No server, account, photo picker, BLE pairing, camera deletion, shutter control or broad storage permission. This is an X-H1-targeted Java port of the legacy Wireless Communication path from libfuji/libpict, **not yet verified on a physical X-H1 or Android phone**. Pinned revisions, adaptations and original licenses are in `assets/licenses/` and ship in the APK.
+Android 10+ local debug build. Starts with a skippable connection guide, available again from the offline contact sheet; all gallery data comes from the camera. No server, account, photo picker, BLE pairing, camera deletion, shutter control or broad storage permission. This is an X-H1-targeted Java port of the legacy Wireless Communication path from libfuji/libpict, **not yet verified on a physical X-H1 or Android phone**. Pinned revisions, adaptations and original licenses are in `assets/licenses/` and ship in the APK.
 
 ## On the camera and phone
 

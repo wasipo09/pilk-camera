@@ -62,13 +62,12 @@ public final class Main extends Activity {
     root.addView(label("X-H1  /  JPEG CONTACT SHEET", 13));
     status =
         label(
-            "Offline · Start Wireless Communication in playback, join the camera Wi-Fi, then"
-                + " connect. Turn camera Resize for smartphone OFF for originals.",
+            "Offline · Connect your X-H1 to see photos.",
             16);
-    root.addView(status);
+    status.setPadding(0,dp(12),0,dp(12));root.addView(status);
     LinearLayout nav = new LinearLayout(this);
     root.addView(nav);
-    button(nav, "Wi-Fi settings", () -> startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)));
+    guide = button(nav, "Connection guide", this::showGuide);
     connect =
         button(
             nav,
@@ -82,7 +81,7 @@ public final class Main extends Activity {
     grid = new GridLayout(this);
     grid.setColumnCount(2);
     scroll.addView(grid);
-    LinearLayout pager = new LinearLayout(this);
+    pager = new LinearLayout(this);
     root.addView(pager);
     prev = button(pager, "Previous", () -> page(start - 12));
     next = button(pager, "Next", () -> page(start + 12));
@@ -90,15 +89,47 @@ public final class Main extends Activity {
     copy.setBackgroundTintList(android.content.res.ColorStateList.valueOf(AMBER));
     copy.setTextColor(DARK);
     controls();
+    if(b==null?!getPreferences(0).getBoolean("guideSeen",false):b.getBoolean("guide"))showGuide();
   }
 
+  boolean showingGuide;
+  LinearLayout pager;
+  Button guide;
+  android.graphics.drawable.GradientDrawable panel(int color, int edge) {
+    android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+    d.setColor(color); d.setCornerRadius(dp(12)); d.setStroke(dp(1),edge); return d;
+  }
+  void step(LinearLayout body, String title, String detail) {
+    LinearLayout card=new LinearLayout(this); card.setOrientation(1); card.setPadding(dp(16),dp(12),dp(16),dp(14));
+    card.setBackground(panel(0xff202625,0xff35403c)); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.bottomMargin=dp(8); body.addView(card,lp);
+    TextView t=label(title,18); t.setTextColor(AMBER); card.addView(t); card.addView(label(detail,16));
+  }
+  void showGuide() {
+    if(camera!=null)return; showingGuide=true;
+    ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(DARK); LinearLayout body=new LinearLayout(this);body.setOrientation(1);body.setPadding(dp(20),dp(22),dp(20),dp(18));scroll.addView(body);
+    body.addView(label("PILK CAMERA   /   FIELD GUIDE",13)); TextView title=label("Connect your X-H1",32);title.setPadding(0,dp(8),0,dp(16));body.addView(title);
+    step(body,"01   On your camera","In playback, choose Wireless Communication. For full-size JPGs, turn Resize Image for Smartphone off in the camera settings first.");
+    step(body,"02   On your phone","Open Wi-Fi settings and join the camera’s network. If Android says there’s no internet, stay connected and return here.");
+    button(body,"Open Wi-Fi settings",this::wifiSettings);
+    step(body,"03   Back in Pilk Camera","Tap Connect to camera below. Approve the connection on the X-H1 if asked, then choose the photos to copy.");
+    Button go=button(body,"Connect to camera",()->{leaveGuide();connect();});go.setBackgroundTintList(android.content.res.ColorStateList.valueOf(AMBER));go.setTextColor(DARK);
+    button(body,"Skip to contact sheet",this::leaveGuide);setContentView(scroll);
+  }
+  void wifiSettings(){try{startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));}catch(ActivityNotFoundException e){Toast.makeText(this,"Open Wi-Fi from your phone settings.",Toast.LENGTH_LONG).show();}}
+  void leaveGuide(){showingGuide=false; getPreferences(0).edit().putBoolean("guideSeen",true).apply();setContentView(root);}
+  @Override public void onBackPressed(){if(showingGuide){leaveGuide();return;}super.onBackPressed();}
+  @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putBoolean("guide",showingGuide);}
   void controls() {
     boolean online = camera != null;
     connect.setText(online ? "Disconnect" : "Connect");
+    guide.setVisibility(online?View.GONE:View.VISIBLE);
+    pager.setVisibility(online && total>12?View.VISIBLE:View.GONE);
+    copy.setVisibility(online?View.VISIBLE:View.GONE);
     prev.setEnabled(online && !busy && start > 1);
     next.setEnabled(online && !busy && start + 12 <= total);
     copy.setEnabled(online && !busy && !selected.isEmpty());
-    copy.setText("Copy selected (" + selected.size() + ")");
+    copy.setAlpha(copy.isEnabled()?1f:0.55f);
+    copy.setText(selected.isEmpty()?"Select JPGs to copy":"Copy "+selected.size()+(selected.size()==1?" JPG":" JPGs")+" to phone");
   }
 
   void ui(Fuji c, Runnable f) {
@@ -260,6 +291,7 @@ public final class Main extends Activity {
     lp.width = 0;
     lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
     lp.setMargins(dp(2), dp(2), dp(2), dp(2));
+    tile.setBackground(panel(0xff202625,selected.containsKey(p.handle)?AMBER:0xff35403c));tile.setClipToOutline(true);
     grid.addView(tile, lp);
     if (bmp != null) {
       ImageView img = new ImageView(this);
@@ -276,6 +308,7 @@ public final class Main extends Activity {
     tile.setOnClickListener(v -> box.toggle());
     box.setOnCheckedChangeListener(
         (v, checked) -> {
+          tile.setBackground(panel(0xff202625,checked?AMBER:0xff35403c));
           if (checked) selected.put(p.handle, p);
           else selected.remove(p.handle);
           controls();
